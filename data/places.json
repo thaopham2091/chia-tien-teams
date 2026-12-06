@@ -92,7 +92,7 @@
   {
    "id": "p1795329191491",
    "sec": "pre",
-   "ts": 1795344493243,
+   "ts": 1796564730375,
    "name": "Le Hoa Bridal",
    "status": "Chưa liên hệ",
    "price": "",
@@ -101,7 +101,9 @@
    "addr": "351/46 Đ. Lê Văn Sỹ, Nhiêu Lộc, Hồ Chí Minh 100000",
    "svc": "",
    "note": "",
-   "imgs": [],
+   "imgs": [
+    "i1796564727758ngbq"
+   ],
    "drive": "https://drive.google.com/drive/folders/1i7R94iMLW8E5iRYjaADrMhj75Qj6r-kH"
   },
   {
