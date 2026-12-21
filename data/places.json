@@ -259,5 +259,115 @@
    "imgs": []
   }
  ],
+ "todos": [
+  {
+   "id": "t1",
+   "text": "Test makeup + thử váy pre",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t2",
+   "text": "Chụp pre wedding",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t3",
+   "text": "Thử áo dài đám hỏi",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t4",
+   "text": "May áo dài đám hỏi",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t5",
+   "text": "Đặt decor đám hỏi",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t6",
+   "text": "Chọn đơn vị chụp quay đám hỏi",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t7",
+   "text": "Mua vest",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t8",
+   "text": "Mua giày áo dài",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t9",
+   "text": "Mua giày tây",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t10",
+   "text": "Đặt hoa cầm tay",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t11",
+   "text": "Chọn ks, thuê xe cho khách, đặt vé xe khách",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t12",
+   "text": "Đặt tráp đám hỏi",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t13",
+   "text": "Mua hộp nạp tài, pháo, phong bì cho đội bê tráp",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t14",
+   "text": "Test makeup đám hỏi bmt",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t15",
+   "text": "Đặt makeup cho dâu, đội bê tráp",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t16",
+   "text": "Thuê đội bê tráp nam",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t17",
+   "text": "Chốt tiệc tối, tiệc đám hỏi",
+   "date": "",
+   "done": false
+  },
+  {
+   "id": "t18",
+   "text": "Mua váy mang sau lễ đám hỏi",
+   "date": "",
+   "done": false
+  }
+ ],
  "deleted": {}
 }
