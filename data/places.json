@@ -277,8 +277,9 @@
   {
    "id": "t3",
    "text": "Thử áo dài đám hỏi",
-   "date": "",
-   "done": false
+   "date": "2026-12-21",
+   "done": false,
+   "ts": 1797821486993
   },
   {
    "id": "t4",
