@@ -319,8 +319,9 @@
   {
    "id": "t9",
    "text": "Mua giày tây",
-   "date": "",
-   "done": false
+   "date": "2026-12-21",
+   "done": false,
+   "ts": 1797821861823
   },
   {
    "id": "t10",
