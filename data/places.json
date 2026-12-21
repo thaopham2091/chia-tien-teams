@@ -263,8 +263,9 @@
   {
    "id": "t1",
    "text": "Test makeup + thử váy pre",
-   "date": "",
-   "done": false
+   "date": "2026-12-21",
+   "done": false,
+   "ts": 1797821426249
   },
   {
    "id": "t2",
