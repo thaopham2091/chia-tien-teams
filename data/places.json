@@ -312,8 +312,9 @@
   {
    "id": "t8",
    "text": "Mua giày áo dài",
-   "date": "",
-   "done": false
+   "date": "2026-12-21",
+   "done": false,
+   "ts": 1797821830538
   },
   {
    "id": "t9",
