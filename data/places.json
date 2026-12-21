@@ -305,8 +305,9 @@
   {
    "id": "t7",
    "text": "Mua vest",
-   "date": "",
-   "done": false
+   "date": "2026-12-21",
+   "done": false,
+   "ts": 1797821762901
   },
   {
    "id": "t8",
