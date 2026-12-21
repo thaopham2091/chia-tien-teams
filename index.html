@@ -64,6 +64,14 @@ section.list{display:flex;flex-direction:column;min-height:0;border-right:1px so
 .lb .row{justify-content:center}
 .hint{font-size:12px;color:var(--mute);margin:0}
 .ro #add,.ro [data-e],.ro .sw,.ro #impb{display:none}
+.todo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px}
+.tk{display:flex;gap:12px;align-items:center;flex:1 1 220px;cursor:pointer}
+.tk input{width:22px;height:22px;accent-color:var(--sage);flex:none}
+.tt.dn{text-decoration:line-through;color:var(--mute)}
+.trow{display:flex;gap:8px;align-items:center}
+.trow input{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--bg);color:var(--ink)}
+.trow input.late{border-color:#b9505a;color:#b9505a}
+.ro .trow button{display:none}
 .empty{padding:28px 18px;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r);text-align:center}
 .route{margin:0 18px 12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);font-size:13px}
 .route ol{margin:6px 0 8px;padding-left:20px}
@@ -121,6 +129,10 @@ nav .tools{padding-top:8px}section.list{border-right:0}.cards{overflow:visible}}
     <span class="row"><button class="btn" id="d_cancel">Hủy</button><button class="btn pri" id="d_save">Lưu</button></span>
   </div>
 </div></dialog>
+<dialog id="tdlg"><div class="dlg"><h3 id="ttitle"></h3>
+<label>Nội dung<input id="t_text"></label>
+<label>Ngày dự kiến<input id="t_date" type="date"></label>
+<div class="row" style="justify-content:space-between"><button class="btn sm" id="t_del" style="color:#b9505a">Xóa</button><span class="row"><button class="btn" id="t_cancel">Hủy</button><button class="btn pri" id="t_save">Lưu</button></span></div></div></dialog>
 <dialog id="gdlg"><div class="dlg"><h3>Đồng bộ với GitHub</h3>
 <p class="hint">Dữ liệu và hình được lưu vào thư mục data/ của repo, nên mở trên máy nào cũng thấy. Tạo token tại GitHub: Settings, Developer settings, Fine-grained tokens, chỉ chọn repo này, quyền Contents: Read and write. Token chỉ lưu trong trình duyệt của máy này, không nằm trong file trang. Đừng nhập trên máy dùng chung. Máy chưa nhập token vẫn xem được (chỉ xem).</p>
 <div class="g2"><label>Tài khoản GitHub<input id="g_owner"></label><label>Tên repo<input id="g_repo"></label></div>
@@ -161,6 +173,7 @@ const SEC=[
 ];
 const ST={'Chưa liên hệ':'#8a94a0','Đã liên hệ':'#3b82a0','Cân nhắc':'#c9822a','Đã chọn':'#3e8e63','Loại':'#b9505a'};
 const KEY='so-tay-cuoi-v1';
+const seedTodos=()=>['Test makeup + thử váy pre','Chụp pre wedding','Thử áo dài đám hỏi','May áo dài đám hỏi','Đặt decor đám hỏi','Chọn đơn vị chụp quay đám hỏi','Mua vest','Mua giày áo dài','Mua giày tây','Đặt hoa cầm tay','Chọn ks, thuê xe cho khách, đặt vé xe khách','Đặt tráp đám hỏi','Mua hộp nạp tài, pháo, phong bì cho đội bê tráp','Test makeup đám hỏi bmt','Đặt makeup cho dâu, đội bê tráp','Thuê đội bê tráp nam','Chốt tiệc tối, tiệc đám hỏi','Mua váy mang sau lễ đám hỏi'].map((text,i)=>({id:'t'+(i+1),text,date:'',done:false}));
 const seed=()=>[
  {id:'s1',sec:'pre',name:'Le Thanh Phuong Bridal',status:'Chưa liên hệ',price:'17M (gói Ngoại Cảnh SG)',link:'https://maps.app.goo.gl/b5dSfsjK9ELixdG58',
   svc:'2 concept\n2 bộ váy cô dâu, 2 bộ vest chú rể\n35 ảnh chỉnh sửa\nPhotobook 20x30, 30 trang\n1 ảnh cổng ép gỗ 60x90\n10 ảnh để bàn 13x18 ép lụa\n1 slide\nGiao file gốc\nĐã gồm trang điểm & làm tóc'},
@@ -171,9 +184,9 @@ const seed=()=>[
  {id:'s4',sec:'pre',name:'Helen Bridal',status:'Chưa liên hệ',price:'15M (gói Ngoại Cảnh SG)',link:'https://maps.app.goo.gl/s4yuT4tvUoRj5nwE8',
   svc:'2 concept ngoại cảnh + 1 concept studio\n2 váy, 2 vest\n42 ảnh chỉnh sửa\nPhotobook 30x30, 30 trang\n1 ảnh cổng ép gỗ 60x90 (tặng up tráng gương)\n10 ảnh để bàn 13x18 (tặng đổi 15x21 tráng gương, 6 tấm)\n1 slide\nGiao file gốc\nĐã gồm trang điểm & làm tóc'}
 ];
-let S={places:seed(),deleted:{}},cur='pre',editing=null,sel=null;
+let S={places:seed(),todos:seedTodos(),deleted:{}},cur='pre',editing=null,sel=null;
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
-S.deleted=S.deleted||{};
+S.deleted=S.deleted||{};S.todos=S.todos||seedTodos();
 let db;
 const idb=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const r=indexedDB.open('so-tay-cuoi-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok(db)};r.onerror=()=>no(r.error)});
 const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('img',m),q=f(t.objectStore('img'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
@@ -207,14 +220,13 @@ function rmRemote(id){const c=GH();if(!c||!c.token)return;setQ(Q().filter(x=>x!=
 const enc=t=>btoa(unescape(encodeURIComponent(t)));
 const localSet=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\n/g,'')))));
+function mergeList(a,b,del){const m=new Map();(b||[]).forEach(p=>m.set(p.id,p));(a||[]).forEach(p=>{const q=m.get(p.id);if(!q||(p.ts||0)>(q.ts||0))m.set(p.id,p)});return[...m.values()].filter(p=>!(del[p.id]&&del[p.id]>=(p.ts||0)))}
 function merge(L,R){const del={...(R.deleted||{})};for(const[k,v]of Object.entries(L.deleted||{}))del[k]=Math.max(del[k]||0,v);
- const m=new Map();(R.places||[]).forEach(p=>m.set(p.id,p));
- (L.places||[]).forEach(p=>{const q=m.get(p.id);if(!q||(p.ts||0)>(q.ts||0))m.set(p.id,p)});
- return{places:[...m.values()].filter(p=>!(del[p.id]&&del[p.id]>=(p.ts||0))),deleted:del}}
+ return{places:mergeList(L.places,R.places,del),todos:mergeList(L.todos,R.todos,del),deleted:del}}
 function pushPlaces(){const c=GH();if(!c||!c.token||RO)return;return serial(async()=>{try{setSync('Đang lưu lên GitHub…');const path=base()+'/places.json';
  for(let i=0;i<3;i++){let sha,R={places:[],deleted:{}};const r=await gh(path,{q:'?ref='+c.branch});
   if(r.ok){const j=await r.json();sha=j.sha;try{R=dec(j.content)}catch(e){}}else if(r.status!==404)throw 0;
-  const before=JSON.stringify(S.places);S=merge(S,R);if(JSON.stringify(S.places)!==before){localSet();render()}
+  const before=JSON.stringify([S.places,S.todos]);S=merge(S,R);if(JSON.stringify([S.places,S.todos])!==before){localSet();render()}
   const w=await gh(path,{method:'PUT',body:{message:'Cập nhật sổ tay cưới',content:enc(JSON.stringify(S,null,1)),branch:c.branch,sha}});
   if(w.ok){localStorage.removeItem(DK);setSync('Đã đồng bộ GitHub');return}
   if(w.status!==409&&w.status!==422)throw 0}
@@ -227,10 +239,10 @@ async function initSync(){const c=GH();
    const r=await gh(base()+'/places.json',{q:'?ref='+c.branch});
    if(r.ok){const R=dec((await r.json()).content);R.deleted=R.deleted||{};
     if(Array.isArray(R.places)){const M=merge(S,R);S=M;localSet();render();
-     if(JSON.stringify(M.places)!==JSON.stringify(R.places)||Object.keys(M.deleted).length!==Object.keys(R.deleted).length)await pushPlaces()}}
+     if(JSON.stringify([M.places,M.todos])!==JSON.stringify([R.places,R.todos||[]])||Object.keys(M.deleted).length!==Object.keys(R.deleted).length)await pushPlaces()}}
    else if(r.status===404){enqueueAll();await pushPlaces()}else throw 0}
   await flushQueue();if(!/Lỗi|chưa tải/.test(syncMsg))setSync('Đã đồng bộ GitHub')}catch(e){setSync('Không đồng bộ được, đang dùng dữ liệu trên máy này')}return}
- try{const r=await fetch('data/places.json?t='+Date.now());if(r.ok){const d=await r.json();if(Array.isArray(d.places)){S={places:d.places,deleted:d.deleted||{}};RO=true;document.body.classList.add('ro');setSync('Chế độ chỉ xem. Nhập token ở mục Đồng bộ GitHub để chỉnh sửa');render()}}}catch(e){}}
+ try{const r=await fetch('data/places.json?t='+Date.now());if(r.ok){const d=await r.json();if(Array.isArray(d.places)){S={places:d.places,todos:d.todos||[],deleted:d.deleted||{}};RO=true;document.body.classList.add('ro');setSync('Chế độ chỉ xem. Nhập token ở mục Đồng bộ GitHub để chỉnh sửa');render()}}}catch(e){}}
 const save=()=>{if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(GH()&&GH().token){try{localStorage.setItem(DK,'1')}catch(e){}clearTimeout(pt);pt=setTimeout(pushPlaces,1200)}};
 const $=i=>document.getElementById(i);
@@ -246,6 +258,7 @@ const dest=p=>has(p)?`${p.lat},${p.lng}`:(p.addr||p.name+' '+sec().n);
 
 function nav(){
  let h=`<h1>Sổ tay cưới</h1><div class="home">Xuất phát: ${HOME.name}</div>`;
+ h+=`<div class="gr"><div class="chips"><button data-s="todo" class="${cur==='todo'?'on':''}">Việc cần làm<span class="n">${S.todos.filter(t=>!t.done).length}</span></button></div></div>`;
  [...new Set(SEC.map(x=>x.g))].forEach(g=>{h+=`<div class="gr"><div class="grp">${g}</div><div class="chips">`+SEC.filter(x=>x.g===g).map(x=>{
   const n=S.places.filter(p=>p.sec===x.id&&p.status!=='Loại').length;
   return `<button data-s="${x.id}" class="${x.id===cur?'on':''}">${x.n}<span class="n">${n}</span></button>`}).join('')+`</div></div>`});
@@ -253,13 +266,13 @@ function nav(){
  $('nav').innerHTML=h;
  $('nav').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{cur=b.dataset.s;sel=null;render()});
  $('exp').onclick=async()=>{try{const images={};for(const p of S.places)for(const id of p.imgs||[]){const b=await imgGet(id);if(b)images[id]=await toDataUrl(b)}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({places:S.places,deleted:S.deleted,images})],{type:'application/json'}));a.download='so-tay-cuoi.json';a.click()}catch(e){toast('Không xuất được dữ liệu hình ảnh')}};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({places:S.places,todos:S.todos,deleted:S.deleted,images})],{type:'application/json'}));a.download='so-tay-cuoi.json';a.click()}catch(e){toast('Không xuất được dữ liệu hình ảnh')}};
  $('impb').onclick=()=>$('imp').click();
  $('ghb').onclick=openGh;
 }
 $('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.places))throw 0;
  for(const [id,u] of Object.entries(d.images||{}))await imgPut(id,await (await fetch(u)).blob());
- d.places.forEach(p=>p.ts=Date.now());S={places:d.places,deleted:d.deleted||{}};enqueueAll();save();render();flushQueue();toast('Đã nhập dữ liệu')}catch(x){toast('File JSON không hợp lệ')}};
+ d.places.forEach(p=>p.ts=Date.now());S={places:d.places,todos:d.todos||S.todos,deleted:d.deleted||{}};enqueueAll();save();render();flushQueue();toast('Đã nhập dữ liệu')}catch(x){toast('File JSON không hợp lệ')}};
 
 function ordered(list){
  const o=origin(),a=list.filter(has),b=list.filter(p=>!has(p));if(!o)return list;
@@ -276,7 +289,7 @@ function dirUrl(list,from){
 }
 function list(){return S.places.filter(p=>p.sec===cur)}
 function render(){
- nav();const s=sec();$('title').textContent=`${s.g} · ${s.n}`;$('sub').textContent=s.d;
+ if(cur==='todo')return renderTodo();nav();$('add').textContent='Thêm địa điểm';const s=sec();$('title').textContent=`${s.g} · ${s.n}`;$('sub').textContent=s.d;
  const all=list(),o=origin();
  const view=[...all].sort((a,b)=>(o&&has(a)&&has(b))?km(o,a)-km(o,b):(has(b)-has(a)));
  const active=ordered(all.filter(p=>p.status!=='Loại'&&p.status!=='Đã liên hệ'));
@@ -314,7 +327,7 @@ function openEdit(id){
  tmp=[...(p.imgs||[])];added=[];removed=[];renderThumbs();
  $('d_del').style.visibility=editing?'visible':'hidden';$('dlg').showModal();
 }
-$('add').onclick=()=>openEdit();
+$('add').onclick=()=>cur==='todo'?openTodo():openEdit();
 $('d_cancel').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{if(!committed)added.forEach(imgDel);committed=false});
 $('d_img').onclick=()=>$('f_img').click();
@@ -333,6 +346,24 @@ $('d_save').onclick=()=>{
  if(GH()&&GH().token){const nq=added.filter(id=>tmp.includes(id));if(nq.length){setQ([...new Set([...Q(),...nq])]);setSync('Đang tải hình lên GitHub…');flushQueue().then(ok=>ok&&setSync('Đã đồng bộ GitHub'))}removed.forEach(rmRemote)}
  committed=true;$('dlg').close();render();
 };
+const todayStr=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function renderTodo(){nav();const T=S.todos,done=T.filter(t=>t.done).length,today=todayStr();
+ $('title').textContent='Việc cần làm';$('sub').textContent=`Đã xong ${done}/${T.length} việc`;$('add').textContent='Thêm việc';$('route').innerHTML='';
+ const k=t=>t.date||'9999-99-99';
+ const v=T.map((t,i)=>[t,i]).sort((a,b)=>(!!a[0].done-!!b[0].done)||(k(a[0])<k(b[0])?-1:k(a[0])>k(b[0])?1:a[1]-b[1])).map(x=>x[0]);
+ $('cards').innerHTML=v.length?v.map(t=>`<article class="card todo ${t.done?'out':''}" style="--c:${t.done?'#3e8e63':'#8a94a0'}"><label class="tk"><input type="checkbox" data-td="${t.id}" ${t.done?'checked':''} ${RO?'disabled':''}><span class="tt ${t.done?'dn':''}">${esc(t.text)}</span></label><div class="trow"><input type="date" aria-label="Ngày dự kiến" data-tdate="${t.id}" value="${esc(t.date||'')}" ${RO?'disabled':''} class="${!t.done&&t.date&&t.date<today?'late':''}"><button class="btn sm" data-te="${t.id}">Sửa</button></div></article>`).join(''):'<div class="empty">Chưa có việc nào.<br>Bấm "Thêm việc" để bắt đầu.</div>';
+ const up=(id,f)=>{const t=S.todos.find(x=>x.id===id);f(t);t.ts=Date.now();save();render()};
+ $('cards').querySelectorAll('[data-td]').forEach(c=>c.onchange=()=>up(c.dataset.td,t=>t.done=c.checked));
+ $('cards').querySelectorAll('[data-tdate]').forEach(c=>c.onchange=()=>up(c.dataset.tdate,t=>t.date=c.value));
+ $('cards').querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>openTodo(b.dataset.te));
+}
+let tEdit=null;
+function openTodo(id){tEdit=id?S.todos.find(t=>t.id===id):null;$('ttitle').textContent=tEdit?'Sửa việc':'Thêm việc';$('t_text').value=tEdit?tEdit.text:'';$('t_date').value=tEdit?tEdit.date||'':'';$('t_del').style.visibility=tEdit?'visible':'hidden';$('tdlg').showModal()}
+$('t_cancel').onclick=()=>$('tdlg').close();
+$('t_save').onclick=()=>{const text=$('t_text').value.trim();if(!text){toast('Cần nhập nội dung');return}
+ const t=(tEdit&&S.todos.find(x=>x.id===tEdit.id))||{id:'t'+Date.now(),done:false};Object.assign(t,{text,date:$('t_date').value,ts:Date.now()});
+ if(!S.todos.includes(t)){S.todos.push(t);delete S.deleted[t.id]}save();$('tdlg').close();render()};
+$('t_del').onclick=()=>{if(confirm('Xóa việc này?')){S.todos=S.todos.filter(t=>t.id!==tEdit.id);S.deleted[tEdit.id]=Date.now();save();$('tdlg').close();render()}};
 function openGh(){const c=GH()||{};$('g_owner').value=c.owner||'thaopham2091';$('g_repo').value=c.repo||'chia-tien-teams';$('g_branch').value=c.branch||'wedding-list';$('g_dir').value=c.dir||'';$('g_token').value=c.token||'';$('gdlg').showModal()}
 $('g_cancel').onclick=()=>$('gdlg').close();
 $('g_off').onclick=()=>{try{localStorage.removeItem(GK);localStorage.removeItem(DK);localStorage.removeItem(QK)}catch(e){}setSync('');$('gdlg').close();nav();toast('Đã ngắt kết nối, dữ liệu trên máy vẫn còn')};
