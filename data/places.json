@@ -284,8 +284,9 @@
   {
    "id": "t4",
    "text": "May áo dài đám hỏi",
-   "date": "",
-   "done": false
+   "date": "2026-12-21",
+   "done": false,
+   "ts": 1797821524536
   },
   {
    "id": "t5",
